@@ -1,48 +1,349 @@
-
-body {
-    background-color: #222;
+:root {
+    --accent: #55c9df;
+    --accent-soft: rgba(85, 201, 223, 0.1);
+    --border: rgba(255, 255, 255, 0.10);
+    --card-bg: rgba(255, 255, 255, 0.025);
 }
 
-main {
-    max-width: 1000px;
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 25px;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.75;
+}
+
+.container {
+    max-width: 1100px;
+}
+
+
+header {
+    min-height: 480px;
+}
+
+header h1 {
+    letter-spacing: -2px;
+}
+
+.intro-text {
+    max-width: 650px;
+    font-size: 1.2rem;
+    line-height: 1.85;
 }
 
 .profile-photo {
-    width: 220px;
-    height: 220px;
+    width: 280px;
+    height: 340px;
     object-fit: cover;
     border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+
+.page-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding: 18px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.page-nav a {
+    color: #adb5bd;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+}
+
+.page-nav a:hover {
+    color: var(--accent);
 }
 
 .content-section {
-    margin-top: 30px;
+    padding: 65px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
     margin-bottom: 30px;
 }
 
-.content-section h2 {
-    margin-bottom: 20px;
+.section-heading h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
 }
 
-.content-section p {
-    line-height: 1.7;
+.section-label {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
 }
 
-a {
-    text-decoration: none;
+.section-text {
+    max-width: 850px;
+    color: #c1c8ce;
+    font-size: 1.12rem;
+    line-height: 1.9;
 }
 
-a:hover {
-    text-decoration: underline;
+.education-card {
+    padding: 30px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+}
+
+.interest-card {
+    height: 100%;
+    padding: 25px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.interest-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.interest-card > i {
+    display: block;
+    color: var(--accent);
+    font-size: 1.8rem;
+    margin-bottom: 18px;
+}
+
+.interest-card h5 {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.interest-card p {
+    color: #adb5bd;
+    margin: 0;
+}
+
+.project-card {
+    padding: 38px;
+    margin-bottom: 28px;
+
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    transition: border-color 0.25s,
+                background 0.25s,
+                transform 0.25s;
+}
+
+.project-card:hover {
+    border-color: rgba(85, 201, 223, 0.5);
+    background: var(--accent-soft);
+    transform: translateY(-3px);
+}
+
+.project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.project-number {
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.project-card h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.project-subtitle {
+    color: var(--accent);
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+}
+
+.project-description {
+    max-width: 850px;
+    color: #c1c8ce;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    margin-bottom: 28px;
+}
+
+.project-details {
+    padding: 20px 24px;
+    margin-bottom: 28px;
+
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 5px;
+}
+
+.project-details h6 {
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.project-details p {
+    color: #adb5bd;
+    margin: 0;
+    font-size: 1rem;
+}
+
+.project-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.project-technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.project-technologies span {
+    padding: 5px 12px;
+    color: #adb5bd;
+    font-size: 0.8rem;
+
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.project-bottom a {
+    color: var(--accent);
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.project-bottom a:hover {
+    opacity: 0.7;
+}
+
+.contacts-list {
+    max-width: 750px;
+}
+
+.contacts-list a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 17px 5px;
+
+    color: #c1c8ce;
+    border-bottom: 1px solid var(--border);
+
+    transition: color 0.2s, padding 0.2s;
+}
+
+.contacts-list a:first-child {
+    border-top: 1px solid var(--border);
+}
+
+.contacts-list a > i:first-child {
+    color: var(--accent);
+    font-size: 1.2rem;
+}
+
+.contacts-list a:hover {
+    color: var(--accent);
+    padding-left: 12px;
+}
+
+.btn-info {
+    color: #111b20;
+    font-weight: 600;
+}
+
+.btn {
+    padding: 10px 19px;
 }
 
 @media (max-width: 768px) {
+
     header {
-        text-align: center;
+        padding-top: 35px !important;
     }
 
     .profile-photo {
-        margin-top: 25px;
-        width: 180px;
-        height: 180px;
+        width: 230px;
+        height: 280px;
+    }
+
+    .page-nav {
+        gap: 15px;
+    }
+
+    .content-section {
+        padding: 45px 0;
+    }
+
+    .project-card {
+        padding: 25px;
+    }
+
+    .project-card h3 {
+        font-size: 1.65rem;
+    }
+
+    .project-description {
+        font-size: 1.05rem;
+    }
+}
+
+@media (max-width: 480px) {
+
+    header h1 {
+        font-size: 2.7rem;
+    }
+
+    .page-nav {
+        gap: 12px;
+    }
+
+    .page-nav a {
+        font-size: 0.8rem;
+    }
+
+    .section-heading h2 {
+        font-size: 1.65rem;
+    }
+
+    .project-card {
+        padding: 20px;
+    }
+
+    .project-top {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .project-bottom {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
