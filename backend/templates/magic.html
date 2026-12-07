@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Secret Area — Кабанов Никита</title>
+    <title>Complex Plane Lab — Кабанов Никита</title>
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/darkly/bootstrap.min.css"
@@ -25,9 +25,10 @@
 
 <body>
 
-<div class="container magic-container">
+<div class="container-fluid magic-container px-3 px-md-4">
 
     <nav class="magic-nav">
+
         <a href="{{ portfolio_url }}" class="back-link">
             <i class="bi bi-arrow-left"></i>
             Вернуться на сайт
@@ -36,93 +37,319 @@
         <span class="nav-label">
             KABANOV NIKITA / SECRET AREA
         </span>
-    </nav>
-
-
-    <main class="magic-content">
-
-        <div class="terminal-label">
-            <span class="status-dot"></span>
-            SYSTEM ONLINE
-        </div>
-
-        <h1 class="magic-title">
-            SECRET <span>AREA</span>
-        </h1>
-
-        <p class="magic-subtitle">
-            Закрытая область личного сайта.
-            Для получения доступа необходимо пройти авторизацию.
-        </p>
-
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="messages">
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
 
         {% if user %}
+            <div class="nav-user">
 
-            <div class="access-card">
-
-                <div class="access-status">
-                    <i class="bi bi-shield-check"></i>
-                    ACCESS GRANTED
-                </div>
-
-                <div class="user-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-
-                <h2 class="user-name">
+                <span class="nav-user-name">
+                    <i class="bi bi-person-circle"></i>
                     {{ user.display_name }}
-                </h2>
+                </span>
 
-                <p class="user-login">
-                    @{{ user.login }}
-                </p>
-
-                <div class="user-details">
-
-                    <div class="detail-row">
-                        <span>Yandex ID</span>
-                        <span>{{ user.id }}</span>
-                    </div>
-
-                    <div class="detail-row">
-                        <span>Real name</span>
-                        <span>{{ user.real_name or "Не указано" }}</span>
-                    </div>
-
-                </div>
-
-                <div class="mt-4">
-                    <p class="text-secondary">
-                        Авторизация успешно пройдена.
-                    </p>
-                </div>
-
-                <form
-                    action="{{ url_for('logout') }}"
-                    method="POST"
-                >
-                    <button class="btn btn-outline-danger w-100">
-                        <i class="bi bi-box-arrow-right me-2"></i>
-                        Выйти из аккаунта
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <button class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Выйти
                     </button>
                 </form>
 
             </div>
+        {% endif %}
 
-        {% else %}
+    </nav>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    {% if user %}
+
+        <main
+            class="lab-content"
+            id="complexLab"
+            data-functions-url="{{ url_for('api_functions') }}"
+            data-evaluate-url="{{ url_for('api_evaluate') }}"
+        >
+
+            <header class="lab-header">
+
+                <div class="terminal-label">
+                    <span class="status-dot"></span>
+                    SYSTEM ONLINE / MATHEMATICAL ENGINE READY
+                </div>
+
+                <h1 class="magic-title">
+                    COMPLEX <span>PLANE LAB</span>
+                </h1>
+
+                <p class="magic-subtitle">
+                    Интерактивное исследование комплексных функций.
+                    Области определения, отображения и геометрические свойства.
+                </p>
+
+            </header>
+
+
+            <section class="lab-toolbar" aria-label="Управление визуализацией">
+
+                <div class="function-selector">
+
+                    <label for="functionSelect">
+                        COMPLEX FUNCTION
+                    </label>
+
+                    <select
+                        id="functionSelect"
+                        class="form-select"
+                    >
+                        <option value="">
+                            Загрузка функций...
+                        </option>
+                    </select>
+
+                    <div id="selectedFormula" class="selected-formula">
+                        Выбери функцию
+                    </div>
+
+                    <div class="custom-expression">
+
+                        <label for="customExpression">CUSTOM FORMULA</label>
+
+                        <div class="custom-expression-controls">
+                            <input
+                                type="text"
+                                id="customExpression"
+                                class="form-control"
+                                placeholder="Например: z^3 + 2*z - 1"
+                                maxlength="200"
+                                autocomplete="off"
+                                spellcheck="false"
+                            >
+
+                            <button
+                                type="button"
+                                id="applyCustomExpression"
+                                class="btn btn-outline-info"
+                            >
+                                Применить
+                            </button>
+                        </div>
+
+                        <div class="custom-expression-help">
+                            z, i, pi, e · + − * / ^ · sin, cos, tan, exp, log, sqrt
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="view-controls">
+
+                    <span class="controls-label">
+                        VIEW CONTROL
+                    </span>
+
+                    <div class="btn-group" role="group">
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-info"
+                            id="zoomOut"
+                            aria-label="Уменьшить масштаб"
+                        >
+                            <i class="bi bi-dash-lg"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-info"
+                            id="zoomIn"
+                            aria-label="Увеличить масштаб"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-info"
+                            id="resetView"
+                        >
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <div
+                id="labError"
+                class="alert alert-danger d-none"
+                role="alert"
+            ></div>
+
+
+            <section class="lab-workspace">
+
+                <article class="plane-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <span class="panel-index">01 / DOMAIN</span>
+                            <h2>Z-PLANE</h2>
+                        </div>
+
+                        <span class="panel-description">
+                            Область определения
+                        </span>
+
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas
+                            id="domainCanvas"
+                            aria-label="Комплексная плоскость с раскраской аргумента функции"
+                        ></canvas>
+                    </div>
+
+                    <div class="panel-legend">
+                        <span>Цвет — аргумент f(z)</span>
+                        <span>Яркость — модуль f(z)</span>
+                    </div>
+
+                </article>
+
+
+                <article class="plane-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <span class="panel-index">02 / MAPPING</span>
+                            <h2>W-PLANE</h2>
+                        </div>
+
+                        <span class="panel-description">
+                            Образ отображения
+                        </span>
+
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas
+                            id="mappingCanvas"
+                            aria-label="Комплексная плоскость с образом координатной сетки"
+                        ></canvas>
+                    </div>
+
+                    <div class="panel-legend">
+                        <span>Образ координатной сетки</span>
+                        <span>w = f(z)</span>
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <section class="inspector-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="panel-index">03 / ANALYSIS</span>
+                        <h2>POINT INSPECTOR</h2>
+                    </div>
+
+                    <span class="panel-description">
+                        Параметры выбранной точки
+                    </span>
+
+                </div>
+
+
+                <div class="inspector-grid">
+
+                    <div class="inspector-item">
+                        <span class="inspector-label">INPUT / z</span>
+                        <span class="inspector-value" id="pointZ">
+                            —
+                        </span>
+                    </div>
+
+                    <div class="inspector-item">
+                        <span class="inspector-label">OUTPUT / f(z)</span>
+                        <span class="inspector-value" id="pointW">
+                            —
+                        </span>
+                    </div>
+
+                    <div class="inspector-item">
+                        <span class="inspector-label">MODULUS</span>
+                        <span class="inspector-value" id="pointModulus">
+                            —
+                        </span>
+                    </div>
+
+                    <div class="inspector-item">
+                        <span class="inspector-label">ARGUMENT</span>
+                        <span class="inspector-value" id="pointArgument">
+                            —
+                        </span>
+                    </div>
+
+                </div>
+
+                <div
+                    id="inspectorStatus"
+                    class="inspector-status"
+                    role="status"
+                >
+                    Наведи курсор на точку комплексной плоскости.
+                </div>
+
+            </section>
+
+
+            <footer class="lab-footer">
+                COMPLEX ANALYSIS / NUMERICAL COMPUTATION / VISUALIZATION
+            </footer>
+
+        </main>
+
+
+    {% else %}
+
+        <main class="magic-content">
+
+            <div class="terminal-label">
+                <span class="status-dot"></span>
+                SYSTEM ONLINE
+            </div>
+
+            <h1 class="magic-title">
+                SECRET <span>AREA</span>
+            </h1>
+
+            <p class="magic-subtitle">
+                Закрытая область личного сайта.
+                Для получения доступа необходимо пройти авторизацию.
+            </p>
 
             <div class="access-card">
 
@@ -152,9 +379,9 @@
 
             </div>
 
-        {% endif %}
+        </main>
 
-    </main>
+    {% endif %}
 
 
     <footer class="magic-footer">
@@ -162,6 +389,18 @@
     </footer>
 
 </div>
+
+{% if user %}
+<script
+    src="{{ url_for('static', filename='js/complex_expression.js') }}"
+    defer
+></script>
+
+<script
+    src="{{ url_for('static', filename='js/complex_lab.js') }}"
+    defer
+></script>
+{% endif %}
 
 </body>
 </html>

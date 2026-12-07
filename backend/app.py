@@ -2,6 +2,8 @@ import os
 import secrets
 import hashlib
 import base64
+import cmath
+import math
 
 from pathlib import Path
 from urllib.parse import urlencode
@@ -22,6 +24,8 @@ from flask import (
 )
 
 from flask_session import Session
+
+from math_core.complex_functions import available_functions, evaluate
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -131,6 +135,130 @@ def magic():
         user=session.get("user"),
         portfolio_url=PORTFOLIO_URL,
     )
+
+
+def api_auth_error():
+    user = session.get("user")
+
+    if not isinstance(user, dict) or not user.get("id"):
+        return jsonify({
+            "error": "Требуется авторизация."
+        }), 401
+
+    return None
+
+
+@app.get("/api/functions")
+def api_functions():
+    auth_error = api_auth_error()
+
+    if auth_error is not None:
+        return auth_error
+
+    return jsonify({
+        "functions": available_functions()
+    }), 200
+
+
+@app.post("/api/evaluate")
+def api_evaluate():
+    auth_error = api_auth_error()
+
+    if auth_error is not None:
+        return auth_error
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Ожидается JSON-объект."
+        }), 400
+
+    function_id = data.get("function_id")
+    real = data.get("real")
+    imag = data.get("imag", 0)
+
+    available_ids = {
+        function["id"]
+        for function in available_functions()
+    }
+
+    if not isinstance(function_id, str) or function_id not in available_ids:
+        return jsonify({
+            "error": "Неизвестная функция."
+        }), 400
+
+    if (
+        isinstance(real, bool)
+        or not isinstance(real, (int, float))
+        or isinstance(imag, bool)
+        or not isinstance(imag, (int, float))
+    ):
+        return jsonify({
+            "error": "Координаты должны быть числами."
+        }), 400
+
+    try:
+        real = float(real)
+        imag = float(imag)
+    except (ValueError, OverflowError):
+        return jsonify({
+            "error": "Некорректные координаты."
+        }), 400
+
+    if not math.isfinite(real) or not math.isfinite(imag):
+        return jsonify({
+            "error": "Координаты должны быть конечными числами."
+        }), 400
+
+    z = complex(real, imag)
+
+    try:
+        result = evaluate(function_id, z)
+
+    except ZeroDivisionError as error:
+        return jsonify({
+            "error": str(error)
+        }), 422
+
+    except ValueError as error:
+        return jsonify({
+            "error": str(error)
+        }), 422
+
+    modulus = abs(result)
+
+    if not math.isfinite(modulus):
+        return jsonify({
+            "error": "Модуль результата выходит за численный диапазон."
+        }), 422
+
+    argument = cmath.phase(result) if result != 0 else None
+
+    return jsonify({
+        "function_id": function_id,
+
+        "z": {
+            "real": z.real,
+            "imag": z.imag
+        },
+
+        "result": {
+            "real": result.real,
+            "imag": result.imag
+        },
+
+        "modulus": modulus,
+
+        "argument": {
+            "radians": argument,
+            "degrees": (
+                math.degrees(argument)
+                if argument is not None
+                else None
+            )
+        }
+    }), 200
 
 
 @app.get("/auth/yandex")
