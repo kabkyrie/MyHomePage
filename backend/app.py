@@ -113,7 +113,7 @@ def generate_code_challenge(verifier: str) -> str:
 
 @app.get("/")
 def index():
-    return redirect(url_for("magic"))
+    return render_template("index.html")
 
 
 @app.get("/health")
@@ -129,7 +129,6 @@ def magic():
     return render_template(
         "magic.html",
         user=session.get("user"),
-        portfolio_url=PORTFOLIO_URL,
     )
 
 
