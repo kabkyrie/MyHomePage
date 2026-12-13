@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Complex Plane Lab — Кабанов Никита</title>
+    <title>Secret Area — Кабанов Никита</title>
+    <link rel="icon" href="data:,">
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/darkly/bootstrap.min.css"
@@ -74,264 +75,286 @@
 
     {% if user %}
 
-        <main
-            class="lab-content"
-            id="complexLab"
-            data-functions-url="{{ url_for('api_functions') }}"
-            data-evaluate-url="{{ url_for('api_evaluate') }}"
-        >
-
-            <header class="lab-header">
-
-                <div class="terminal-label">
-                    <span class="status-dot"></span>
-                    SYSTEM ONLINE / MATHEMATICAL ENGINE READY
+        <section class="lht-shell">
+            <header class="lht-header">
+                <div>
+                    <div class="lht-eyebrow">LAST HIT TRAINER</div>
+                    <h1>Last Hit Trainer</h1>
+                    <p>Тренировка последнего удара по крипам</p>
                 </div>
-
-                <h1 class="magic-title">
-                    COMPLEX <span>PLANE LAB</span>
-                </h1>
-
-                <p class="magic-subtitle">
-                    Интерактивное исследование комплексных функций.
-                    Области определения, отображения и геометрические свойства.
-                </p>
-
+                <div class="lht-status">
+                    <span class="lht-status-dot"></span>
+                    Prototype v0.1
+                </div>
             </header>
 
-
-            <section class="lab-toolbar" aria-label="Управление визуализацией">
-
-                <div class="function-selector">
-
-                    <label for="functionSelect">
-                        COMPLEX FUNCTION
-                    </label>
-
-                    <select
-                        id="functionSelect"
-                        class="form-select"
-                    >
-                        <option value="">
-                            Загрузка функций...
-                        </option>
-                    </select>
-
-                    <div id="selectedFormula" class="selected-formula">
-                        Выбери функцию
+            <div id="lht-hud" class="lht-hud is-hidden">
+                <div class="lht-stats lht-stats-top">
+                    <div class="lht-stat">
+                        <span>Last Hits</span>
+                        <strong id="lht-last-hits">0</strong>
                     </div>
+                    <div class="lht-stat">
+                        <span>Denies</span>
+                        <strong id="lht-denies">0</strong>
+                    </div>
+                    <div class="lht-stat">
+                        <span>Missed</span>
+                        <strong id="lht-missed">0</strong>
+                    </div>
+                    <div class="lht-stat">
+                        <span>Gold</span>
+                        <strong id="lht-gold">0</strong>
+                    </div>
+                    <div class="lht-stat">
+                        <span>Волна</span>
+                        <strong id="lht-wave">1</strong>
+                    </div>
+                    <div class="lht-stat">
+                        <span>До волны</span>
+                        <strong id="lht-wave-timer">30с</strong>
+                    </div>
+                    <div class="lht-stat">
+                        <span>Крипы</span>
+                        <strong id="lht-creeps">0</strong>
+                    </div>
+                </div>
+            </div>
 
-                    <div class="custom-expression">
+            <div id="lht-info" class="lht-info is-hidden">
+                <span>Цель <b id="lht-target-name">—</b></span>
+                <span>HP цели <b id="lht-target-hp">—</b></span>
+                <span id="lht-target-state" class="lht-target-state">—</span>
+            </div>
 
-                        <label for="customExpression">CUSTOM FORMULA</label>
+            <div class="lht-stage">
+                <canvas id="lht-canvas" tabindex="0"
+                        data-map-url="{{ url_for('static', filename='assets/lht/maps/lane_forest.json') }}"
+                        data-anti-mage-sprite="{{ url_for('static', filename='assets/lht/sprites/heroes/anti_mage/anti_mage_idle_4dir.png') }}"
+                        data-anti-mage-walk="{{ url_for('static', filename='assets/lht/sprites/heroes/anti_mage/anti_mage_walk_4dir.png') }}"
+                        data-anti-mage-attack="{{ url_for('static', filename='assets/lht/sprites/heroes/anti_mage/anti_mage_attack_4dir.png') }}"
+                        data-terrorblade-sprite="{{ url_for('static', filename='assets/lht/sprites/heroes/terrorblade/terrorblade_idle_4dir.png') }}"
+                        data-terrorblade-walk="{{ url_for('static', filename='assets/lht/sprites/heroes/terrorblade/terrorblade_walk_4dir.png') }}"
+                        data-terrorblade-attack="{{ url_for('static', filename='assets/lht/sprites/heroes/terrorblade/terrorblade_attack_4dir.png') }}"
+                        data-terrorblade-metamorphosis="{{ url_for('static', filename='assets/lht/sprites/heroes/terrorblade/terrorblade_metamorphosis_4dir.png') }}"
+                        data-abilities-base="{{ url_for('static', filename='assets/lht/sprites/abilities') }}"
+                        aria-label="Тренажёр последнего удара">
+                </canvas>
 
-                        <div class="custom-expression-controls">
-                            <input
-                                type="text"
-                                id="customExpression"
-                                class="form-control"
-                                placeholder="Например: z^3 + 2*z - 1"
-                                maxlength="200"
-                                autocomplete="off"
-                                spellcheck="false"
-                            >
+                <div id="lht-menu" class="lht-menu">
+                    <div class="lht-menu-card">
+                        <div class="lht-eyebrow">LAST HIT TRAINER</div>
+                        <h2>Выбери героя</h2>
+                        <p>
+                            Следи за HP крипов и наноси последний удар.
+                            Добивай своих союзных крипов при HP не выше 50% для Deny.
+                        </p>
+                        <div id="lht-hero-cards" class="lht-hero-cards"></div>
+                        <button id="lht-history-button" class="lht-secondary-button" type="button">
+                            История результатов
+                        </button>
+                        <p class="lht-menu-hint">
+                            A/S/D или стрелки — движение · Q/W/E/R — способности ·
+                            Blink (W) — затем клик по точке ·
+                            ЛКМ по земле — перемещение · ЛКМ по крипу — цель ·
+                            синий крип при HP ≤50% — Deny
+                        </p>
+                    </div>
+                </div>
 
-                            <button
-                                type="button"
-                                id="applyCustomExpression"
-                                class="btn btn-outline-info"
-                            >
-                                Применить
+                <div id="lht-pause" class="lht-overlay is-hidden">
+                    <div class="lht-overlay-card">
+                        <div class="lht-eyebrow">ТРЕНИРОВКА</div>
+                        <h2>Пауза</h2>
+                        <p>Игровое время и все действия остановлены.</p>
+                        <div class="lht-overlay-actions">
+                            <button id="lht-resume" class="lht-primary-button" type="button">
+                                Продолжить
+                            </button>
+                            <button id="lht-restart" class="lht-secondary-button" type="button">
+                                Начать заново
+                            </button>
+                            <button id="lht-pause-finish" class="lht-secondary-button" type="button">
+                                Завершить тренировку
+                            </button>
+                            <button id="lht-pause-menu" class="lht-secondary-button" type="button">
+                                В меню
                             </button>
                         </div>
+                    </div>
+                </div>
 
-                        <div class="custom-expression-help">
-                            z, i, pi, e · + − * / ^ · sin, cos, tan, exp, log, sqrt
+                <div id="lht-result" class="lht-overlay is-hidden">
+                    <div class="lht-overlay-card lht-result-card">
+                        <div class="lht-eyebrow">ТРЕНИРОВКА ЗАВЕРШЕНА</div>
+                        <h2 id="lht-result-hero">Anti-Mage</h2>
+                        <div class="lht-result-grid">
+                            <div><span>Длительность</span><strong id="lht-result-duration">0:00</strong></div>
+                            <div><span>Last Hits</span><strong id="lht-result-last-hits">0</strong></div>
+                            <div><span>Denies</span><strong id="lht-result-denies">0</strong></div>
+                            <div><span>Missed</span><strong id="lht-result-missed">0</strong></div>
+                            <div><span>Gold</span><strong id="lht-result-gold">0</strong></div>
+                            <div><span>Атак</span><strong id="lht-result-attacks">0</strong></div>
+                            <div><span>Убито врагов</span><strong id="lht-result-kills">0</strong></div>
+                            <div><span>Last Hit rate</span><strong id="lht-result-rate">0%</strong></div>
+                            <div><span>Last Hits / мин</span><strong id="lht-result-lh-per-min">0.0</strong></div>
+                            <div><span>Gold / мин</span><strong id="lht-result-gold-per-min">0.0</strong></div>
                         </div>
-
+                        <p id="lht-result-note" class="lht-result-note"></p>
+                        <div class="lht-overlay-actions">
+                            <button id="lht-new-session" class="lht-primary-button" type="button">
+                                Новая тренировка
+                            </button>
+                            <button id="lht-result-menu" class="lht-secondary-button" type="button">
+                                В меню
+                            </button>
+                        </div>
                     </div>
-
                 </div>
 
+                <div id="lht-history" class="lht-overlay is-hidden">
+                    <div class="lht-overlay-card lht-history-card">
+                        <div class="lht-history-header">
+                            <div>
+                                <div class="lht-eyebrow">РЕЗУЛЬТАТЫ</div>
+                                <h2>История тренировок</h2>
+                            </div>
+                            <button id="lht-history-close" class="lht-icon-button" type="button" aria-label="Закрыть">
+                                ×
+                            </button>
+                        </div>
+                        <div id="lht-history-best" class="lht-history-best"></div>
+                        <div id="lht-history-list" class="lht-history-list"></div>
+                    </div>
+                </div>
+            </div>
 
-                <div class="view-controls">
-
-                    <span class="controls-label">
-                        VIEW CONTROL
-                    </span>
-
-                    <div class="btn-group" role="group">
-
-                        <button
-                            type="button"
-                            class="btn btn-outline-info"
-                            id="zoomOut"
-                            aria-label="Уменьшить масштаб"
-                        >
-                            <i class="bi bi-dash-lg"></i>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn btn-outline-info"
-                            id="zoomIn"
-                            aria-label="Увеличить масштаб"
-                        >
-                            <i class="bi bi-plus-lg"></i>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn btn-outline-info"
-                            id="resetView"
-                        >
-                            <i class="bi bi-arrow-counterclockwise"></i>
-                            Reset
-                        </button>
-
+            <section id="lht-bottom-hud" class="lht-bottom-hud is-hidden">
+                <div class="lht-bottom-grid">
+                    <div class="lht-bottom-hero">
+                        <div id="lht-hero-avatar" class="lht-hero-avatar">?</div>
+                        <div class="lht-bottom-identity">
+                            <strong id="lht-hero-name">Герой не выбран</strong>
+                            <div class="lht-vital-row">
+                                <span class="lht-vital-label">HP</span>
+                                <div class="lht-hp lht-vital-bar">
+                                    <div id="lht-hp-fill"></div>
+                                </div>
+                                <small id="lht-hp-value">—</small>
+                            </div>
+                            <div class="lht-vital-row">
+                                <span class="lht-vital-label">MP</span>
+                                <div class="lht-mana lht-vital-bar">
+                                    <div id="lht-mana-fill"></div>
+                                </div>
+                                <small id="lht-mana-value">—</small>
+                            </div>
+                        </div>
                     </div>
 
+                    <div class="lht-combat-stats">
+                        <div class="lht-combat-stat">
+                            <span>Урон</span>
+                            <strong id="lht-hero-damage">—</strong>
+                        </div>
+                        <div class="lht-combat-stat">
+                            <span>Дальность</span>
+                            <strong id="lht-hero-range">—</strong>
+                        </div>
+                        <div class="lht-combat-stat">
+                            <span>Атака/сек</span>
+                            <strong id="lht-attack-speed">—</strong>
+                        </div>
+                    </div>
+
+                    <div id="lht-ability-bar" class="lht-abilities">
+                        <button class="lht-ability" data-slot="q" type="button">
+                            <span class="lht-ability-key">Q</span>
+                            <span class="lht-ability-icon-wrap">
+                                <img class="lht-ability-icon" alt="" draggable="false">
+                                <span class="lht-ability-cd"></span>
+                                <span class="lht-ability-passive"></span>
+                                <span class="lht-ability-duration"></span>
+                            </span>
+                            <span class="lht-ability-name"></span>
+                            <span class="lht-ability-cost"></span>
+                            <span class="lht-ability-tooltip"></span>
+                        </button>
+                        <button class="lht-ability" data-slot="w" type="button">
+                            <span class="lht-ability-key">W</span>
+                            <span class="lht-ability-icon-wrap">
+                                <img class="lht-ability-icon" alt="" draggable="false">
+                                <span class="lht-ability-cd"></span>
+                                <span class="lht-ability-passive"></span>
+                                <span class="lht-ability-duration"></span>
+                            </span>
+                            <span class="lht-ability-name"></span>
+                            <span class="lht-ability-cost"></span>
+                            <span class="lht-ability-tooltip"></span>
+                        </button>
+                        <button class="lht-ability" data-slot="e" type="button">
+                            <span class="lht-ability-key">E</span>
+                            <span class="lht-ability-icon-wrap">
+                                <img class="lht-ability-icon" alt="" draggable="false">
+                                <span class="lht-ability-cd"></span>
+                                <span class="lht-ability-passive"></span>
+                                <span class="lht-ability-duration"></span>
+                            </span>
+                            <span class="lht-ability-name"></span>
+                            <span class="lht-ability-cost"></span>
+                            <span class="lht-ability-tooltip"></span>
+                        </button>
+                        <button class="lht-ability" data-slot="r" type="button">
+                            <span class="lht-ability-key">R</span>
+                            <span class="lht-ability-icon-wrap">
+                                <img class="lht-ability-icon" alt="" draggable="false">
+                                <span class="lht-ability-cd"></span>
+                                <span class="lht-ability-passive"></span>
+                                <span class="lht-ability-duration"></span>
+                            </span>
+                            <span class="lht-ability-name"></span>
+                            <span class="lht-ability-cost"></span>
+                            <span class="lht-ability-tooltip"></span>
+                        </button>
+                    </div>
+
+                    <div class="lht-bottom-actions">
+                        <button id="lht-pause-button" class="lht-action" type="button">
+                            Пауза
+                        </button>
+                        <button id="lht-finish-button" class="lht-action lht-action-finish" type="button">
+                            Завершить
+                        </button>
+                    </div>
                 </div>
 
+                <div class="lht-bottom-lower">
+                    <div id="lht-buffs" class="lht-buffs"></div>
+                    <div id="lht-notice" class="lht-notice" aria-live="polite"></div>
+                </div>
             </section>
 
+            <div class="lht-footer">
+                <span>Last Hit Trainer</span>
+                <span>A/S/D / стрелки · Q/W/E/R · Blink: W + точка · ЛКМ</span>
+                <span>No sound · Canvas</span>
+            </div>
+        </section>
 
-            <div
-                id="labError"
-                class="alert alert-danger d-none"
-                role="alert"
-            ></div>
-
-
-            <section class="lab-workspace">
-
-                <article class="plane-panel">
-
-                    <div class="panel-heading">
-
-                        <div>
-                            <span class="panel-index">01 / DOMAIN</span>
-                            <h2>Z-PLANE</h2>
-                        </div>
-
-                        <span class="panel-description">
-                            Область определения
-                        </span>
-
-                    </div>
-
-                    <div class="canvas-container">
-                        <canvas
-                            id="domainCanvas"
-                            aria-label="Комплексная плоскость с раскраской аргумента функции"
-                        ></canvas>
-                    </div>
-
-                    <div class="panel-legend">
-                        <span>Цвет — аргумент f(z)</span>
-                        <span>Яркость — модуль f(z)</span>
-                    </div>
-
-                </article>
-
-
-                <article class="plane-panel">
-
-                    <div class="panel-heading">
-
-                        <div>
-                            <span class="panel-index">02 / MAPPING</span>
-                            <h2>W-PLANE</h2>
-                        </div>
-
-                        <span class="panel-description">
-                            Образ отображения
-                        </span>
-
-                    </div>
-
-                    <div class="canvas-container">
-                        <canvas
-                            id="mappingCanvas"
-                            aria-label="Комплексная плоскость с образом координатной сетки"
-                        ></canvas>
-                    </div>
-
-                    <div class="panel-legend">
-                        <span>Образ координатной сетки</span>
-                        <span>w = f(z)</span>
-                    </div>
-
-                </article>
-
-            </section>
-
-
-            <section class="inspector-panel">
-
-                <div class="panel-heading">
-
-                    <div>
-                        <span class="panel-index">03 / ANALYSIS</span>
-                        <h2>POINT INSPECTOR</h2>
-                    </div>
-
-                    <span class="panel-description">
-                        Параметры выбранной точки
-                    </span>
-
-                </div>
-
-
-                <div class="inspector-grid">
-
-                    <div class="inspector-item">
-                        <span class="inspector-label">INPUT / z</span>
-                        <span class="inspector-value" id="pointZ">
-                            —
-                        </span>
-                    </div>
-
-                    <div class="inspector-item">
-                        <span class="inspector-label">OUTPUT / f(z)</span>
-                        <span class="inspector-value" id="pointW">
-                            —
-                        </span>
-                    </div>
-
-                    <div class="inspector-item">
-                        <span class="inspector-label">MODULUS</span>
-                        <span class="inspector-value" id="pointModulus">
-                            —
-                        </span>
-                    </div>
-
-                    <div class="inspector-item">
-                        <span class="inspector-label">ARGUMENT</span>
-                        <span class="inspector-value" id="pointArgument">
-                            —
-                        </span>
-                    </div>
-
-                </div>
-
-                <div
-                    id="inspectorStatus"
-                    class="inspector-status"
-                    role="status"
-                >
-                    Наведи курсор на точку комплексной плоскости.
-                </div>
-
-            </section>
-
-
-            <footer class="lab-footer">
-                COMPLEX ANALYSIS / NUMERICAL COMPUTATION / VISUALIZATION
-            </footer>
-
-        </main>
-
+        <script defer src="{{ url_for('static', filename='js/game/config.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/heroes.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/last_hit.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/combat.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/creeps.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/abilities.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/tilemap.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/camera.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/assets.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/sprites.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/art.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/renderer.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/storage.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='js/game/game.js') }}"></script>
 
     {% else %}
 
@@ -389,18 +412,6 @@
     </footer>
 
 </div>
-
-{% if user %}
-<script
-    src="{{ url_for('static', filename='js/complex_expression.js') }}"
-    defer
-></script>
-
-<script
-    src="{{ url_for('static', filename='js/complex_lab.js') }}"
-    defer
-></script>
-{% endif %}
 
 </body>
 </html>
